@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 2 Revision</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+  <!-- Sticky Header Bar -->
+  <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-700 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="p-2.5 bg-brand-100 dark:bg-slate-700 text-brand-600 dark:text-brand-400 rounded-xl shrink-0">
+          <i class="fa-solid fa-graduation-cap text-xl"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="font-bold text-lg md:text-xl leading-tight truncate">Unit 2 Revision</h1>
+          <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">Future probability (2A) &amp; Quantifiers (2B)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <!-- Progress Counter Badge -->
+        <div id="progress-badge" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700/80 border border-slate-200/80 dark:border-slate-600 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+          <i class="fa-solid fa-list-check text-brand-500"></i>
+          <span id="progress-text">0 / 30 Answered</span>
+        </div>
+
+        <!-- Dark/Light Theme Switcher -->
+        <button id="theme-toggle" type="button" aria-label="Toggle Dark/Light Theme" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 transition-colors flex items-center justify-center" title="Toggle Theme">
+          <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-4xl mx-auto px-4 py-8">
+
+    <!-- Top Score Summary Banner (Hidden until checked) -->
+    <div id="result-card" class="hidden mb-8 p-6 md:p-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl text-center space-y-4 transition-all duration-300">
+      <div id="praise-emoji" class="text-6xl animate-bounce">🎉</div>
+      <div>
+        <h2 id="praise-text" class="text-2xl font-bold text-slate-800 dark:text-slate-100">Absolutely outstanding!</h2>
+        <p id="score-text" class="text-lg font-semibold text-brand-600 dark:text-brand-400 mt-1">You scored 30 out of 30 (100%)</p>
+      </div>
+      <div class="pt-1 max-w-md mx-auto">
+        <div class="w-full bg-slate-200 dark:bg-slate-700 h-3 rounded-full overflow-hidden">
+          <div id="score-bar" class="bg-brand-600 h-full w-0 transition-all duration-1000"></div>
+        </div>
+      </div>
+      <div class="pt-2">
+        <button type="button" onclick="resetQuiz()" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-md transition-all duration-200 inline-flex items-center gap-2 active:scale-95">
+          <i class="fa-solid fa-rotate-right"></i>
+          Try Again / Restart Quiz
+        </button>
+      </div>
+    </div>
+
+    <!-- Instructions Banner -->
+    <div class="mb-8 p-4 bg-brand-50 dark:bg-slate-800/80 border border-brand-100 dark:border-slate-700 rounded-2xl flex items-start gap-3">
+      <i class="fa-solid fa-circle-info text-brand-500 text-lg mt-0.5 shrink-0"></i>
+      <div class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p class="font-semibold text-slate-800 dark:text-slate-100 mb-0.5">Instructions:</p>
+        Choose the correct option(s) for each question. Questions marked <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">Single choice</span> have one correct answer, while questions marked <span class="inline-block px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300">Multiple choice (2 answers)</span> require both correct options to be selected.
+      </div>
+    </div>
+
+    <!-- Questions Form -->
+    <form id="quiz-form" onsubmit="event.preventDefault();" class="space-y-6">
+      <div id="questions-list" class="space-y-6">
+        <!-- Questions render dynamically -->
+      </div>
+
+      <!-- Bottom Action Buttons -->
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button type="button" id="check-btn" onclick="checkAnswers()" class="w-full sm:w-auto px-8 py-3.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-lg shadow-brand-500/25 transition-all duration-200 flex items-center justify-center gap-2 active:scale-95">
+          <i class="fa-solid fa-circle-check"></i>
+          Check Answers
+        </button>
+        <button type="button" onclick="resetQuiz()" class="w-full sm:w-auto px-6 py-3.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium rounded-xl transition-all duration-200 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-right"></i>
+          Try Again / Restart Quiz
+        </button>
+      </div>
+    </form>
+
+    <!-- Bottom Score Summary Mirror (Visible after checking for convenient reading at bottom) -->
+    <div id="bottom-result-card" class="hidden mt-8 p-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4 text-center sm:text-left">
+        <div id="bottom-praise-emoji" class="text-4xl">🎉</div>
+        <div>
+          <h3 id="bottom-praise-text" class="text-lg font-bold text-slate-800 dark:text-slate-100">Absolutely outstanding!</h3>
+          <p id="bottom-score-text" class="text-sm font-semibold text-brand-600 dark:text-brand-400">You scored 30 out of 30 (100%)</p>
+        </div>
+      </div>
+      <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="px-4 py-2 text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-xl text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-up"></i>
+        Back to Top
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    // Exact 31-tier praise scale mapped 1-to-1 from 0 to 30 points
+    const praiseScaleExact = {
+      0: "😢 Don’t give up!",
+      1: "🌱 Keep trying!",
+      2: "💪 Every step counts!",
+      3: "🙂 Keep working on it!",
+      4: "👍 Good effort!",
+      5: "🌿 You’re making progress!",
+      6: "😊 You’re getting there!",
+      7: "👏 Nice try!",
+      8: "✨ Good work!",
+      9: "😎 Not bad!",
+      10: "🌟 Well done!",
+      11: "💪 Keep it up!",
+      12: "🎯 Good job!",
+      13: "🙌 Nice work!",
+      14: "😊 You’re improving!",
+      15: "👏 Solid effort!",
+      16: "🌟 Pretty good!",
+      17: "😃 Good progress!",
+      18: "🎉 Very good!",
+      19: "🔥 Great work!",
+      20: "💯 Impressive!",
+      21: "🤩 Excellent job!",
+      22: "🏅 Really well done!",
+      23: "🚀 Fantastic work!",
+      24: "🌈 Brilliant effort!",
+      25: "🥳 Outstanding!",
+      26: "💎 Superb!",
+      27: "🏆 Exceptional work!",
+      28: "🌟 Absolutely brilliant!",
+      29: "🥇 Nearly perfect!",
+      30: "🎉 Absolutely outstanding!"
+    };
+
+    // Complete 30 Questions Dataset for Unit 2 Revision (Topics: Future probability 2A & Quantifiers 2B)
+    const rawQuestions = [
+      {
+        id: 1,
+        type: "single",
+        prompt: "I’d love to join the choir, but I have ___ free time these days.",
+        options: [
+          { key: "A", text: "few" },
+          { key: "B", text: "a few" },
+          { key: "C", text: "little" },
+          { key: "D", text: "several" }
+        ],
+        correct: ["C"],
+        explanation: "Time is uncountable, so little. Few and a few need plural nouns."
+      },
+      {
+        id: 2,
+        type: "multiple",
+        prompt: "The consultant gave us ___ advice. Which two quantifiers are possible?",
+        options: [
+          { key: "A", text: "several" },
+          { key: "B", text: "a good deal of" },
+          { key: "C", text: "a large number of" },
+          { key: "D", text: "a little" }
+        ],
+        correct: ["B", "D"],
+        explanation: "Advice is uncountable: a good deal of, a little."
+      },
+      {
+        id: 3,
+        type: "single",
+        prompt: "Only a ___ of residents opposed the new bridge. Almost everyone else supported it.",
+        options: [
+          { key: "A", text: "minority" },
+          { key: "B", text: "lack" },
+          { key: "C", text: "good deal" },
+          { key: "D", text: "several" }
+        ],
+        correct: ["A"],
+        explanation: "A minority of means fewer than half."
+      },
+      {
+        id: 4,
+        type: "single",
+        prompt: "There was ___ interest in the new course, so the school cancelled it.",
+        options: [
+          { key: "A", text: "several" },
+          { key: "B", text: "a handful of" },
+          { key: "C", text: "a few" },
+          { key: "D", text: "hardly any" }
+        ],
+        correct: ["D"],
+        explanation: "Interest is uncountable. Hardly any means almost none."
+      },
+      {
+        id: 5,
+        type: "multiple",
+        prompt: "Which sentences are grammatically correct?",
+        options: [
+          { key: "A", text: "Each of the applicants was interviewed by the director." },
+          { key: "B", text: "Every applicants was interviewed by the director." },
+          { key: "C", text: "Every applicant was interviewed by the director." },
+          { key: "D", text: "Each applicants were interviewed by the director." }
+        ],
+        correct: ["A", "C"],
+        explanation: "Each of the + plural noun + singular verb. Every + singular noun."
+      },
+      {
+        id: 6,
+        type: "single",
+        prompt: "Experts blame the crisis on a ___ qualified teachers.",
+        options: [
+          { key: "A", text: "lack" },
+          { key: "B", text: "lack of" },
+          { key: "C", text: "lacking" },
+          { key: "D", text: "lack for" }
+        ],
+        correct: ["B"],
+        explanation: "A lack of + noun."
+      },
+      {
+        id: 7,
+        type: "single",
+        prompt: "In the vote, 62% of members backed the motion, so they formed ___.",
+        options: [
+          { key: "A", text: "a minority" },
+          { key: "B", text: "the minority of" },
+          { key: "C", text: "a majority" },
+          { key: "D", text: "majority of" }
+        ],
+        correct: ["C"],
+        explanation: "62% is more than half, so a majority."
+      },
+      {
+        id: 8,
+        type: "multiple",
+        prompt: "Which two sentences suggest a large quantity?",
+        options: [
+          { key: "A", text: "There were hardly any complaints." },
+          { key: "B", text: "We received plenty of complaints." },
+          { key: "C", text: "A good deal of the feedback was negative." },
+          { key: "D", text: "Few people left comments." }
+        ],
+        correct: ["B", "C"],
+        explanation: "Plenty of and a good deal of show a large amount."
+      },
+      {
+        id: 9,
+        type: "single",
+        prompt: "A large number of tourists ___ the museum every day.",
+        options: [
+          { key: "A", text: "visits" },
+          { key: "B", text: "is visiting" },
+          { key: "C", text: "has visited" },
+          { key: "D", text: "visit" }
+        ],
+        correct: ["D"],
+        explanation: "A large number of tourists takes a plural verb: visit."
+      },
+      {
+        id: 10,
+        type: "multiple",
+        prompt: "Which two quantifiers can only be followed by plural countable nouns?",
+        options: [
+          { key: "A", text: "several" },
+          { key: "B", text: "a good deal of" },
+          { key: "C", text: "a little" },
+          { key: "D", text: "a handful of" }
+        ],
+        correct: ["A", "D"],
+        explanation: "Several and a handful of go only with plural countable nouns."
+      },
+      {
+        id: 11,
+        type: "single",
+        prompt: "Nearly all of my salary goes on rent, so I have ___ money left for hobbies.",
+        options: [
+          { key: "A", text: "few" },
+          { key: "B", text: "little" },
+          { key: "C", text: "every" },
+          { key: "D", text: "several" }
+        ],
+        correct: ["B"],
+        explanation: "Money is uncountable. Little means not as much as we would like."
+      },
+      {
+        id: 12,
+        type: "multiple",
+        prompt: "Which two sentences use will for something that is certain to happen anyway?",
+        options: [
+          { key: "A", text: "The sun will rise at 6:12 tomorrow." },
+          { key: "B", text: "My niece will be five in June." },
+          { key: "C", text: "I think she’ll love the gift." },
+          { key: "D", text: "It will probably snow this weekend." }
+        ],
+        correct: ["A", "B"],
+        explanation: "Will is used for things that are sure to happen (sunrise, a birthday)."
+      },
+      {
+        id: 13,
+        type: "single",
+        prompt: "Which sentence is a prediction based on evidence we can see now?",
+        options: [
+          { key: "A", text: "I think it’ll be a close match." },
+          { key: "B", text: "Italy will probably win." },
+          { key: "C", text: "Prices might go up." },
+          { key: "D", text: "The tank is almost empty, so we’re going to run out of petrol." }
+        ],
+        correct: ["D"],
+        explanation: "Be going to is used when there is present evidence (an almost empty tank)."
+      },
+      {
+        id: 14,
+        type: "single",
+        prompt: "Which sentence is closest in meaning to “The new law is certain to cause protests”?",
+        options: [
+          { key: "A", text: "Protests could possibly occur." },
+          { key: "B", text: "Protests are not expected." },
+          { key: "C", text: "Protests will undoubtedly follow." },
+          { key: "D", text: "Protests may occur if people care enough." }
+        ],
+        correct: ["C"],
+        explanation: "Be certain to means we are sure it will happen, like undoubtedly."
+      },
+      {
+        id: 15,
+        type: "multiple",
+        prompt: "Which two sentences suggest that something probably won’t happen?",
+        options: [
+          { key: "A", text: "The talks are due to end soon." },
+          { key: "B", text: "He is likely to accept the offer." },
+          { key: "C", text: "She isn’t likely to change her mind." },
+          { key: "D", text: "We’re unlikely to see them again." }
+        ],
+        correct: ["C", "D"],
+        explanation: "Isn’t likely to and unlikely to mean it probably won’t happen."
+      },
+      {
+        id: 16,
+        type: "single",
+        prompt: "Which sentence has a similar meaning to “There is no shortage of volunteers”?",
+        options: [
+          { key: "A", text: "There are plenty of volunteers." },
+          { key: "B", text: "There are hardly any volunteers." },
+          { key: "C", text: "There are few volunteers." },
+          { key: "D", text: "There is a lack of volunteers." }
+        ],
+        correct: ["A"],
+        explanation: "“No shortage” means there are plenty."
+      },
+      {
+        id: 17,
+        type: "single",
+        prompt: "The company ___ announce the results next week, but nothing has been confirmed yet.",
+        options: [
+          { key: "A", text: "is due to" },
+          { key: "B", text: "could" },
+          { key: "C", text: "is certain to" },
+          { key: "D", text: "will definitely" }
+        ],
+        correct: ["B"],
+        explanation: "Nothing is confirmed, so we need could for possibility. Be due to is for scheduled events, and certain to/definitely are too strong."
+      },
+      {
+        id: 18,
+        type: "multiple",
+        prompt: "Which two sentences have the adverb in the correct position?",
+        options: [
+          { key: "A", text: "The firm will probably hire more staff." },
+          { key: "B", text: "The firm will hire probably more staff." },
+          { key: "C", text: "The firm won’t probably hire more staff." },
+          { key: "D", text: "The firm probably won’t hire more staff." }
+        ],
+        correct: ["A", "D"],
+        explanation: "The adverb comes after will but before won’t."
+      },
+      {
+        id: 19,
+        type: "single",
+        prompt: "A ___ of the volunteers cancelled at the last minute, but the event still went well.",
+        options: [
+          { key: "A", text: "lack" },
+          { key: "B", text: "good deal" },
+          { key: "C", text: "little" },
+          { key: "D", text: "handful" }
+        ],
+        correct: ["D"],
+        explanation: "A handful of means a small number (plural: volunteers)."
+      },
+      {
+        id: 20,
+        type: "multiple",
+        prompt: "Which two sentences express disappointment about the amount?",
+        options: [
+          { key: "A", text: "There are a few seats available." },
+          { key: "B", text: "There is little space in the car for luggage." },
+          { key: "C", text: "Few people attended the lecture, which was a shame." },
+          { key: "D", text: "A little time remains before the deadline." }
+        ],
+        correct: ["B", "C"],
+        explanation: "Little and few mean not as much or as many as we would like."
+      },
+      {
+        id: 21,
+        type: "single",
+        prompt: "Which sentence is grammatically correct?",
+        options: [
+          { key: "A", text: "We’ve had a good deal of rain this autumn." },
+          { key: "B", text: "We’ve had several rain this autumn." },
+          { key: "C", text: "We’ve had a few rain this autumn." },
+          { key: "D", text: "We’ve had a large number of rain this autumn." }
+        ],
+        correct: ["A"],
+        explanation: "Rain is uncountable, so only a good deal of works."
+      },
+      {
+        id: 22,
+        type: "single",
+        prompt: "Which quantifier can be followed by a singular countable noun?",
+        options: [
+          { key: "A", text: "several" },
+          { key: "B", text: "a handful of" },
+          { key: "C", text: "each" },
+          { key: "D", text: "a large number of" }
+        ],
+        correct: ["C"],
+        explanation: "Each goes with singular nouns."
+      },
+      {
+        id: 23,
+        type: "multiple",
+        prompt: "Which two sentences correctly express that it is possible they won’t come?",
+        options: [
+          { key: "A", text: "They could not join us on Saturday." },
+          { key: "B", text: "They may not join us on Saturday." },
+          { key: "C", text: "They not might join us on Saturday." },
+          { key: "D", text: "They might not join us on Saturday." }
+        ],
+        correct: ["B", "D"],
+        explanation: "May not and might not work for future possibility. Could not doesn’t."
+      },
+      {
+        id: 24,
+        type: "single",
+        prompt: "The ferry’s departure time is printed on the timetable. The ferry ___ leave at 6:45.",
+        options: [
+          { key: "A", text: "is due to" },
+          { key: "B", text: "is likely to" },
+          { key: "C", text: "might" },
+          { key: "D", text: "will possibly" }
+        ],
+        correct: ["A"],
+        explanation: "Be due to is used for scheduled events (a timetable)."
+      },
+      {
+        id: 25,
+        type: "multiple",
+        prompt: "Which two sentences are correctly formed?",
+        options: [
+          { key: "A", text: "She isn’t likely to resign." },
+          { key: "B", text: "She isn’t likely resigning." },
+          { key: "C", text: "She’s unlikely to resign." },
+          { key: "D", text: "She’s unlikely resign." }
+        ],
+        correct: ["A", "C"],
+        explanation: "Be likely/unlikely + to + infinitive."
+      },
+      {
+        id: 26,
+        type: "single",
+        prompt: "Which sentence suggests the lowest chance of rain?",
+        options: [
+          { key: "A", text: "It might rain later." },
+          { key: "B", text: "It could rain later." },
+          { key: "C", text: "It is likely to rain later." },
+          { key: "D", text: "It is unlikely to rain later." }
+        ],
+        correct: ["D"],
+        explanation: "Unlikely to means rain probably won’t happen."
+      },
+      {
+        id: 27,
+        type: "single",
+        prompt: "What does a handful of suggest?",
+        options: [
+          { key: "A", text: "Most of something" },
+          { key: "B", text: "A very small number" },
+          { key: "C", text: "An uncountable amount" },
+          { key: "D", text: "More than half" }
+        ],
+        correct: ["B"],
+        explanation: "A handful of means a small number."
+      },
+      {
+        id: 28,
+        type: "multiple",
+        prompt: "Which two sentences use quantifiers correctly with uncountable nouns?",
+        options: [
+          { key: "A", text: "We made little progress." },
+          { key: "B", text: "We made several progress." },
+          { key: "C", text: "We have plenty of information." },
+          { key: "D", text: "We have a large number of information." }
+        ],
+        correct: ["A", "C"],
+        explanation: "Progress and information are uncountable. Little and plenty of can be used with them."
+      },
+      {
+        id: 29,
+        type: "single",
+        prompt: "Which sentence suggests there was not enough of something?",
+        options: [
+          { key: "A", text: "The project suffered from a lack of funding." },
+          { key: "B", text: "The project had plenty of funding." },
+          { key: "C", text: "The project received a good deal of funding." },
+          { key: "D", text: "The project had hardly a lack of funding." }
+        ],
+        correct: ["A"],
+        explanation: "A lack of means there isn’t enough."
+      },
+      {
+        id: 30,
+        type: "multiple",
+        prompt: "Which two phrases refer to more than 50 percent?",
+        options: [
+          { key: "A", text: "a minority of" },
+          { key: "B", text: "the majority of" },
+          { key: "C", text: "a handful of" },
+          { key: "D", text: "in a majority" }
+        ],
+        correct: ["B", "D"],
+        explanation: "The majority of and in a majority mean more than 50%."
+      }
+    ];
+
+    let currentQuestions = [];
+    let isChecked = false;
+
+    // Fisher-Yates Shuffle Algorithm
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Theme Switcher Toggle (Defaults to Light Mode)
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      themeIcon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-lg' : 'fa-solid fa-moon text-lg';
+    });
+
+    // Update Answered Progress Counter
+    function updateProgress() {
+      let answeredCount = 0;
+      currentQuestions.forEach((q, qIndex) => {
+        const inputName = `question_${qIndex}`;
+        const checkedInputs = document.querySelectorAll(`input[name="${inputName}"]:checked`);
+        if (checkedInputs.length > 0) {
+          answeredCount++;
+        }
+      });
+      const progressText = document.getElementById('progress-text');
+      if (progressText) {
+        progressText.textContent = `${answeredCount} / ${currentQuestions.length} Answered`;
+      }
+    }
+
+    // Render Quiz Items
+    function renderQuiz() {
+      isChecked = false;
+      currentQuestions = shuffleArray(rawQuestions);
+      const container = document.getElementById('questions-list');
+      container.innerHTML = '';
+
+      const checkBtn = document.getElementById('check-btn');
+      if (checkBtn) checkBtn.disabled = false;
+
+      currentQuestions.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'p-5 md:p-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm hover:shadow-md transition-shadow';
+        card.id = `q-card-${qIndex}`;
+
+        const isMultiple = q.type === 'multiple';
+        const badgeLabel = isMultiple ? 'Multiple choice (2 answers)' : 'Single choice';
+        const badgeClass = isMultiple
+          ? 'bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300'
+          : 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300';
+
+        let optionsHTML = '';
+        q.options.forEach(opt => {
+          const inputId = `q_${qIndex}_opt_${opt.key}`;
+          const inputName = `question_${qIndex}`;
+          const inputType = isMultiple ? 'checkbox' : 'radio';
+
+          optionsHTML += `
+            <label for="${inputId}" id="label_${inputId}" class="option-label flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors">
+              <input type="${inputType}"
+                     id="${inputId}"
+                     name="${inputName}"
+                     value="${opt.key}"
+                     onchange="updateProgress()"
+                     class="mt-1 w-4 h-4 text-brand-600 border-slate-300 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-700 ${isMultiple ? 'rounded' : ''}">
+              <span class="flex-1 text-slate-700 dark:text-slate-200 text-sm md:text-base leading-relaxed">
+                <strong class="font-semibold mr-1">${opt.key})</strong> ${opt.text}
+              </span>
+              <span id="badge_${inputId}" class="hidden text-xs font-semibold px-2 py-0.5 rounded-md shrink-0 mt-0.5"></span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="w-7 h-7 bg-brand-100 dark:bg-slate-700 text-brand-700 dark:text-brand-300 rounded-lg text-sm font-bold flex items-center justify-center shrink-0">
+                ${qIndex + 1}
+              </span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${badgeClass}">
+                ${badgeLabel}
+              </span>
+            </div>
+            <div id="q-status-${qIndex}" class="hidden text-sm font-semibold flex items-center gap-1.5 shrink-0"></div>
+          </div>
+          <p class="text-slate-800 dark:text-slate-100 font-medium text-base md:text-lg mb-4 leading-snug">
+            ${q.prompt}
+          </p>
+          <div class="space-y-2.5">
+            ${optionsHTML}
+          </div>
+          <div id="q-explanation-${qIndex}" class="hidden mt-4 p-3.5 rounded-xl border text-xs md:text-sm leading-relaxed"></div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    // Evaluate all 30 questions when clicking "Check Answers"
+    function checkAnswers() {
+      if (isChecked) return;
+      isChecked = true;
+
+      const checkBtn = document.getElementById('check-btn');
+      if (checkBtn) checkBtn.disabled = true;
+
+      let score = 0;
+
+      currentQuestions.forEach((q, qIndex) => {
+        const inputName = `question_${qIndex}`;
+        const isMultiple = q.type === 'multiple';
+
+        let selectedKeys = [];
+        if (isMultiple) {
+          const checkedInputs = document.querySelectorAll(`input[name="${inputName}"]:checked`);
+          selectedKeys = Array.from(checkedInputs).map(el => el.value).sort();
+        } else {
+          const checkedInput = document.querySelector(`input[name="${inputName}"]:checked`);
+          if (checkedInput) selectedKeys = [checkedInput.value];
+        }
+
+        const correctKeys = [...q.correct].sort();
+
+        // Exact match comparison
+        const isCorrect = selectedKeys.length === correctKeys.length &&
+                          selectedKeys.every((val, idx) => val === correctKeys[idx]);
+
+        if (isCorrect) {
+          score++;
+        }
+
+        // Update question status badge
+        const statusEl = document.getElementById(`q-status-${qIndex}`);
+        statusEl.classList.remove('hidden');
+
+        if (isCorrect) {
+          statusEl.className = 'text-sm font-semibold flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 shrink-0';
+          statusEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Correct';
+        } else {
+          statusEl.className = 'text-sm font-semibold flex items-center gap-1.5 text-rose-600 dark:text-rose-400 shrink-0';
+          statusEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Incorrect';
+        }
+
+        // Visually highlight each option & disable inputs
+        q.options.forEach(opt => {
+          const inputId = `q_${qIndex}_opt_${opt.key}`;
+          const inputEl = document.getElementById(inputId);
+          const labelEl = document.getElementById(`label_${inputId}`);
+          const optBadge = document.getElementById(`badge_${inputId}`);
+          if (!labelEl) return;
+
+          if (inputEl) inputEl.disabled = true;
+          labelEl.classList.remove('hover:bg-slate-50', 'dark:hover:bg-slate-700/50', 'cursor-pointer');
+          labelEl.classList.add('cursor-default');
+
+          const isOptionCorrect = correctKeys.includes(opt.key);
+          const isOptionSelected = selectedKeys.includes(opt.key);
+
+          if (isOptionCorrect && isOptionSelected) {
+            // User selected a correct option
+            labelEl.classList.add('bg-emerald-50', 'border-emerald-500', 'dark:bg-emerald-950/40', 'dark:border-emerald-500/70');
+            if (optBadge) {
+              optBadge.classList.remove('hidden');
+              optBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-md shrink-0 mt-0.5 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300';
+              optBadge.textContent = 'Correct';
+            }
+          } else if (isOptionCorrect && !isOptionSelected) {
+            // Missed correct option
+            labelEl.classList.add('bg-emerald-50/70', 'border-emerald-400', 'border-dashed', 'dark:bg-emerald-950/25', 'dark:border-emerald-500/60');
+            if (optBadge) {
+              optBadge.classList.remove('hidden');
+              optBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-md shrink-0 mt-0.5 bg-emerald-100/80 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
+              optBadge.textContent = 'Correct answer';
+            }
+          } else if (!isOptionCorrect && isOptionSelected) {
+            // User selected an incorrect option
+            labelEl.classList.add('bg-rose-50', 'border-rose-500', 'dark:bg-rose-950/40', 'dark:border-rose-500/70');
+            if (optBadge) {
+              optBadge.classList.remove('hidden');
+              optBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-md shrink-0 mt-0.5 bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300';
+              optBadge.textContent = 'Your choice';
+            }
+          }
+        });
+
+        // Display concise explanation below each question in a callout box
+        const explanationEl = document.getElementById(`q-explanation-${qIndex}`);
+        explanationEl.classList.remove('hidden');
+        const correctText = correctKeys.join(', ');
+
+        if (isCorrect) {
+          explanationEl.className = 'mt-4 p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/20 text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed';
+          explanationEl.innerHTML = `
+            <div class="flex items-start gap-2">
+              <i class="fa-solid fa-lightbulb text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0"></i>
+              <div>
+                <span class="font-semibold text-emerald-700 dark:text-emerald-300">Explanation:</span> ${q.explanation}
+              </div>
+            </div>
+          `;
+        } else {
+          explanationEl.className = 'mt-4 p-3.5 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/20 text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed';
+          explanationEl.innerHTML = `
+            <div class="flex items-start gap-2">
+              <i class="fa-solid fa-lightbulb text-amber-600 dark:text-amber-400 mt-0.5 shrink-0"></i>
+              <div>
+                <p class="mb-1"><span class="font-semibold text-slate-800 dark:text-slate-100">Correct Answer:</span> <strong class="text-emerald-600 dark:text-emerald-400">${correctText}</strong></p>
+                <p><span class="font-semibold text-slate-800 dark:text-slate-100">Explanation:</span> ${q.explanation}</p>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      displayResults(score);
+    }
+
+    // Display Results with exact 31-tier praise scale
+    function displayResults(score) {
+      const total = currentQuestions.length; // 30
+      const fullText = praiseScaleExact[score] || "👍 Good effort!";
+
+      const spaceIndex = fullText.indexOf(' ');
+      const emoji = fullText.substring(0, spaceIndex);
+      const textPhrase = fullText.substring(spaceIndex + 1);
+      const percentage = Math.round((score / total) * 100);
+      const scoreSummary = `You scored ${score} out of ${total} (${percentage}%)`;
+
+      // Top result banner
+      const resultCard = document.getElementById('result-card');
+      document.getElementById('praise-emoji').textContent = emoji;
+      document.getElementById('praise-text').textContent = textPhrase;
+      document.getElementById('score-text').textContent = scoreSummary;
+      resultCard.classList.remove('hidden');
+
+      // Bottom result mirror
+      const bottomResultCard = document.getElementById('bottom-result-card');
+      document.getElementById('bottom-praise-emoji').textContent = emoji;
+      document.getElementById('bottom-praise-text').textContent = textPhrase;
+      document.getElementById('bottom-score-text').textContent = scoreSummary;
+      bottomResultCard.classList.remove('hidden');
+
+      const scoreBar = document.getElementById('score-bar');
+      setTimeout(() => {
+        scoreBar.style.width = `${percentage}%`;
+      }, 100);
+
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Restart Quiz & Reshuffle
+    function resetQuiz() {
+      document.getElementById('result-card').classList.add('hidden');
+      document.getElementById('bottom-result-card').classList.add('hidden');
+      document.getElementById('score-bar').style.width = '0%';
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onload = function() {
+      renderQuiz();
+    };
+  </script>
+</body>
+</html>
